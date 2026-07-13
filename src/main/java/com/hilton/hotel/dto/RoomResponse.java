@@ -42,7 +42,7 @@ public class RoomResponse {
                 .capacity(room.getCapacity())
                 .description(room.getDescription())
                 .status(room.getStatus())
-                .createdAt(room.getCreatedAT())
+                .createdAt(room.getCreateAt())
                 .build();
     }
 }

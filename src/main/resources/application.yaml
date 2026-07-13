@@ -1,3 +1,6 @@
+server:
+  port: 8080
+
 spring:
   application:
     name: booking
@@ -12,7 +15,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:9001/relms/hotel-booking
+          issuer-uri: http://localhost:9001/realms/master
 
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
