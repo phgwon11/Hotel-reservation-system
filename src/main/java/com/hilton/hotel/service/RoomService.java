@@ -1,29 +1,29 @@
 package com.hilton.hotel.service;
 
 import com.hilton.hotel.domain.Room;
+
+import com.hilton.hotel.dto.RoomRequest;
+import com.hilton.hotel.dto.RoomRequest;
+import com.hilton.hotel.exception.DuplicateResourceException;
 import com.hilton.hotel.exception.ResourceNotFoundException;
 import com.hilton.hotel.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @RequiredArgsConstructor
-@Slf4j
 @Service
+@Slf4j
 public class RoomService {
 
     private final RoomRepository roomRepository;
 
-
-    @Transactional(readOnly = true) // Indicates that this method should be run within a read-only transaction
-    public List<Room> getAllRooms() { // Method signature to get all rooms
-        return roomRepository.findAll(); // Returns all records from the room repository
-    }
-
+    @Transactional(readOnly = true)
+    public List<Room> getAllRooms() {return roomRepository.findAll();}
 
     @Transactional(readOnly = true)
     public Room getById(Long id) {
@@ -31,5 +31,25 @@ public class RoomService {
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found with id - " + id));
     }
 
+    @Transactional
+    public Room createRoom(RoomRequest request) {
+        if (roomRepository.existsByRoomNumber(request.getRoomNumber())) {
+            throw new DuplicateResourceException(
+                    "Room Number already exists with " + request.getRoomNumber()
+            );
+        }
+
+        Room room = Room.builder()
+                .roomNumber(request.getRoomNumber())
+                .type(request.getType())
+                .pricePerNight(request.getPricePerNight())
+                .capacity(request.getCapacity())
+                .description(request.getDescription())
+                .build();
+        room = roomRepository.save(room);
+        log.info("Created Room No - {} | Type - {} ", room.getRoomNumber(), room.getType());
+
+        return room;
+    }
 
 }

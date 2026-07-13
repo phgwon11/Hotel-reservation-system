@@ -1,14 +1,16 @@
 package com.hilton.hotel.controller;
 
 
+import com.hilton.hotel.domain.Room;
+import com.hilton.hotel.dto.RoomRequest;
 import com.hilton.hotel.dto.RoomResponse;
 import com.hilton.hotel.service.RoomService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -30,5 +32,12 @@ public class RoomController {
     @GetMapping("/{id}")
     public ResponseEntity<RoomResponse> getRoomById(@PathVariable Long id){
         return ResponseEntity.ok(RoomResponse.from(roomService.getById(id)));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole(ADMIN)")
+    public ResponseEntity<RoomResponse> createRoom(@Valid @RequestBody RoomRequest request){
+       Room room = roomService.createRoom(request);
+       return ResponseEntity.status(HttpStatus.CREATED).body(RoomResponse.from(room));
     }
 }
